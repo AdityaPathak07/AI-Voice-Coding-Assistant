@@ -181,7 +181,3 @@ Say **“exit”** to stop the assistant.
 - Add tests and structured logging.
 - Add persistent checkpoint storage.
 - Extend the toolset with safe project-aware code editing and execution controls.
-
-## License
-
-Choose and add a license (for example, MIT) before distributing the project.
