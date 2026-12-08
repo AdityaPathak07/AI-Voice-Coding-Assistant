@@ -7,7 +7,9 @@ A voice-driven coding assistant that lets you interact with an LLM hands-free, a
 - **Voice input:** Captures microphone audio and transcribes speech using Google Speech Recognition.
 - **LLM-powered coding help:** Uses Google Gemini through LangChain to answer programming questions.
 - **Spoken responses:** Converts assistant replies to speech with OpenAI text-to-speech (`gpt-4o-mini-tts`) and plays audio locally.
+- **Streaming responses:** Streams Gemini text into sentence-sized TTS requests while the graph runs; tool-call payloads are not sent to speech.
 - **Tool calling:** Exposes a `create_file` tool for writing generated code into the project’s `code_files/` directory.
+- **Project understanding:** Lists project files and reads relevant files so the assistant can explain the codebase and how its parts work together.
 - **Human-in-the-loop approval:** Uses LangGraph interrupts to ask for confirmation before creating a file or overwriting an existing one.
 - **Path validation:** Rejects absolute paths and traversal attempts so generated files remain within `code_files/`.
 - **Conversation checkpointing:** Uses LangGraph’s in-memory checkpointer with a thread ID to maintain the session state during execution.
@@ -56,11 +58,13 @@ flowchart TD
 ```text
 .
 ├── main.py          # Microphone loop, speech recognition, approval handling
-├── graph_file.py    # LangGraph setup, Gemini model, tool and graph definition
+├── graph_file.py    # LangGraph setup, Gemini model, project tools and graph definition
 ├── code_files/      # Destination for assistant-created files (created as needed)
 ├── .env             # API keys and optional model configuration (not committed)
 └── requirements.txt  # Python dependencies
 ```
+
+For codebase questions, the assistant uses `all_files` to discover project paths, then `read_project_file` to inspect relevant files before explaining them. Project reads are limited to 20,000 characters per file and the listing is capped at 500 entries. Both tools skip dependency/cache directories and common secret files such as `.env`, credentials JSON files, and private-key files.
 
 ## Setup
 
@@ -158,6 +162,7 @@ Say **“exit”** to stop the assistant.
 
 - File writes are restricted to the `code_files/` directory.
 - The assistant asks for confirmation before each create/overwrite operation.
+- Project-reading tools are restricted to paths inside the project directory and exclude common secret files.
 - Review generated code before running it.
 - Keep API keys in environment variables and rotate any key that is accidentally exposed.
 
